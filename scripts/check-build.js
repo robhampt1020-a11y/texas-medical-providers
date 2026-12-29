@@ -16,7 +16,7 @@ function listFiles(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   return entries.flatMap((entry) => {
     const full = path.join(dir, entry.name);
-    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '.netlify') return [];
+    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '.netlify' || entry.name === 'dist') return [];
     if (entry.isDirectory()) return listFiles(full);
     return [full];
   });
@@ -38,6 +38,14 @@ if (!filters || !Array.isArray(filters.cities) || !Array.isArray(filters.special
 }
 
 const publicText = [indexPath, appPath, publicDataPath].map(read).join('\n');
+for (const filename of listFiles(path.join(root,'public')).filter(file=>/\.(html|js)$/.test(file))) {
+  if (/provider-account|provider\.html|member-directory|member-payment|demoFillAction|sampleAuth|Fill demo login|Simulate successful payment|TMP_LOGIN_SECRET|TMP_MFA_KEY|TMP_EMAIL_KEY|TMP_REQUEST_KEY|TMP_DATABASE_URL|STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|window\.fetch\s*=/.test(read(filename))) {
+    throw Error('Remove preview controls or server configuration from '+filename);
+  }
+}
+for (const file of ['site.js','hub.js','directory.html','assets/brand/texas-care-team.png','assets/fonts/sans.woff2','assets/fonts/serif.woff2']) {
+  if (!fs.existsSync(path.join(root,'public',file))) throw Error('Missing '+file);
+}
 if (/Request\s+Referral/i.test(publicText)) {
   throw new Error('Old CTA wording found. Use Request Provider.');
 }
@@ -54,7 +62,7 @@ const allProjectText = listFiles(root)
 const emailMatches = allProjectText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
 const disallowedEmails = emailMatches.filter((email) => !email.toLowerCase().endsWith('@texasmedicalproviders.com'));
 if (disallowedEmails.length) {
-  throw new Error(`Do not commit provider/private emails to GitHub. Found: ${[...new Set(disallowedEmails)].join(', ')}`);
+  throw new Error('Remove private addresses from project files before publishing.');
 }
 
 const oldPrivateRoutingPath = path.join(root, 'netlify', 'functions', 'providerRouting.private.js');
@@ -68,8 +76,8 @@ if (invalidFunctionNames.length) {
   throw new Error(`Invalid Netlify function file names: ${invalidFunctionNames.join(', ')}`);
 }
 
-if (!read(functionPath).includes('PROVIDER_ROUTING_JSON_BASE64')) {
-  throw new Error('Request function must load private routing from Netlify environment variables.');
+if (functionFiles.length!==1 || !read(functionPath).includes('TMP_COPY_EMAIL')) {
+  throw new Error('Only the staff callback endpoint should be present.');
 }
 
 console.log(`Build check passed: ${providers.length} providers, ${filters.cities.length} cities, ${filters.specialties.length} specialties.`);

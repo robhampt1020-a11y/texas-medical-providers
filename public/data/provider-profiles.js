@@ -1,3 +1,4 @@
+// Generated from source/providers.json. Do not edit directly.
 window.TMP_PROFILES = {
   "texas-spine-and-orthopedics": {
     "image": "assets/providers/texas-spine-and-orthopedics.png",
@@ -30,5 +31,17 @@ window.TMP_PROFILES = {
   "revva-network": {
     "image": "assets/providers/revva-network.png",
     "imageAlt": "REVVA Network branded banner"
+  },
+  "ps-clinics": {
+    "image": "assets/providers/ps-clinics.png",
+    "imageAlt": "PS Clinics - Dr. Pradeep S. Mohan branded banner",
+    "otherSpecialties": [
+      "Hand & Microsurgery",
+      "Wound & Burn Care"
+    ]
+  },
+  "quest-tbi-care": {
+    "image": "assets/providers/quest-tbi-care.png",
+    "imageAlt": "Quest TBI Care Network"
   }
 };

@@ -1,110 +1,96 @@
-const escapeText = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('updatesGrid').innerHTML = window.TMP_UPDATES.map(post => '<article class="update-card"><div class="update-category">'+escapeText(post.category)+'</div>'+(post.date ? '<time datetime="'+escapeText(post.date)+'">'+escapeText(new Date(post.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))+'</time>':'')+'<h3>'+escapeText(post.title)+'</h3><p>'+escapeText(post.body)+'</p><a class="text-link" href="directory.html'+(post.providerSlug ? '?provider='+encodeURIComponent(post.providerSlug):'')+'">'+(post.providerSlug ? 'View provider':'Search directory')+' →</a></article>').join('');
-
-
 (() => {
-  const providers = window.TMP_PROVIDERS.filter(provider => window.TMP_PROFILES[provider.slug]?.image);
-  if (!providers.length) return;
-  const carousel = document.getElementById('providerCarousel');
-  const image = document.getElementById('bannerImage');
-  const link = document.getElementById('bannerLink');
-  const profileLink = document.getElementById('bannerProfile');
-  const name = document.getElementById('bannerName');
-  const dots = document.getElementById('bannerDots');
-  const pause = document.getElementById('bannerPause');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0;
-  let paused = reducedMotion.matches;
-  const interval = 15000;
-  let remaining = interval;
-  let lastTick = performance.now();
-  let cleanupAnimation;
-  let hovered = false;
-  let focused = false;
-  const buttons = providers.map((provider, position) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', 'Show ' + provider.name);
-    button.addEventListener('click', () => { show(position, position < index ? -1 : 1); schedule(); });
-    dots.appendChild(button);
-    return button;
-  });
-  function show(position, direction = 1) {
-    clearTimeout(cleanupAnimation);
-    link.querySelector('.banner-outgoing')?.remove();
-    image.classList.remove('banner-incoming', 'banner-incoming-reverse');
-    const nextIndex = (position + providers.length) % providers.length;
-    const animate = nextIndex !== index && !reducedMotion.matches;
-    if (animate) {
-      const outgoing = image.cloneNode();
-      outgoing.removeAttribute('id');
-      outgoing.alt = '';
-      outgoing.setAttribute('aria-hidden', 'true');
-      outgoing.className = 'banner-outgoing' + (direction < 0 ? ' banner-outgoing-reverse' : '');
-      link.appendChild(outgoing);
-    }
-    index = (position + providers.length) % providers.length;
-    const provider = providers[index];
-    const artwork = window.TMP_PROFILES[provider.slug];
-    image.src = artwork.image;
-    image.alt = artwork.imageAlt || provider.name + ' branded banner';
-    if (animate) {
-      // Move both artworks together in the selected navigation direction.
-      void image.offsetWidth;
-      image.classList.add(direction < 0 ? 'banner-incoming-reverse' : 'banner-incoming');
-      cleanupAnimation = setTimeout(() => {
-        link.querySelector('.banner-outgoing')?.remove();
-        image.classList.remove('banner-incoming', 'banner-incoming-reverse');
-      }, 700);
-    }
-    remaining = interval;
-    name.textContent = provider.name;
-    document.getElementById('bannerSpecialty').textContent = provider.primarySpecialty;
-    link.href = profileLink.href = 'directory.html?provider=' + encodeURIComponent(provider.slug);
-    link.setAttribute('aria-label', 'View ' + provider.name + ' profile');
-    buttons.forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
-    // Load the next artwork ahead of the next change.
-    const nextImage = new Image();
-    nextImage.src = window.TMP_PROFILES[providers[(index + 1) % providers.length].slug].image;
-  }
-  pause.innerHTML = '<span class="banner-countdown" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="timer-track" cx="18" cy="18" r="15"/><circle class="timer-ring" cx="18" cy="18" r="15" pathLength="100"/></svg></span><span class="banner-pause-action" aria-hidden="true"></span>';
-  const countdownText = pause.querySelector('.banner-countdown');
-  const actionText = pause.querySelector('.banner-pause-action');
-  function renderCountdown() {
-    const seconds = Math.ceil(remaining / 1000) + 's';
-    const action = paused ? 'Play' : 'Pause';
-    countdownText.style.setProperty('--timer-remaining', String(100 * remaining / interval));
-    if (actionText.textContent !== action) actionText.textContent = action;
-    pause.classList.toggle('is-paused', paused);
-    pause.setAttribute('aria-pressed', String(paused));
-    pause.setAttribute('aria-label', paused ? 'Play automatic provider banners' : 'Pause automatic provider banners');
-    pause.title = paused ? 'Resume provider banners' : 'Next provider in ' + Math.ceil(remaining / 1000) + ' seconds';
-  }
-  function schedule() {
-    lastTick = performance.now();
-    renderCountdown();
-  }
-  function updatePause() { schedule(); }
-  pause.addEventListener('click', () => { paused = !paused; updatePause(); });
-  document.getElementById('bannerPrevious').addEventListener('click', () => { show(index - 1, -1); schedule(); });
-  document.getElementById('bannerNext').addEventListener('click', () => { show(index + 1); schedule(); });
-  carousel.addEventListener('mouseenter', () => { hovered = true; schedule(); });
-  carousel.addEventListener('mouseleave', () => { hovered = false; schedule(); });
-  const section = carousel.closest('section');
-  section.addEventListener('focusin', () => { focused = true; schedule(); });
-  section.addEventListener('focusout', event => { focused = section.contains(event.relatedTarget); schedule(); });
-  document.addEventListener('visibilitychange', schedule);
-  reducedMotion.addEventListener('change', event => { paused = event.matches; updatePause(); });
-  show(0);
-  updatePause();
-  setInterval(() => {
-    const now = performance.now();
-    if (!paused && !hovered && !focused && !document.hidden) {
-      remaining = Math.max(0, remaining - (now - lastTick));
-      if (remaining === 0) show(index + 1);
-    }
-    lastTick = now;
-    renderCountdown();
-  }, 100);
+  const {$,esc,icon,card,options,params,go}=TMP;
+  const list=window.TMP_PROVIDERS;
+  options(list);
+  $('directorySearch').onsubmit=e=>{e.preventDefault();go(params(e.target));};
 
+  const track=$('featured'), next=$('next'), previous=$('previous');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const highlights=list.filter(p=>p.featured!==false);
+  const offset=highlights.length?Math.floor((Date.now()-6*3600000)/86400000)%highlights.length:0;
+  if (!highlights.length) track.closest('.picks').hidden=true;
+  track.innerHTML=highlights.slice(offset).concat(highlights.slice(0,offset)).map(p=>card(p)).join('');
+  const count=()=>Number(getComputedStyle(track).getPropertyValue('--visible'));
+  let animation=null,queued=0;
+  function update(){
+    const visible=count();
+    previous.hidden=next.hidden=highlights.length<=visible;
+    const names=[];
+    [...track.children].forEach((item,i)=>{
+      if(i>=visible && item.contains(document.activeElement)) next.focus({preventScroll:true});
+      item.inert=i>=visible;
+      if(i<visible) names.push(item.querySelector('h3').textContent);
+    });
+    $('rotationInfo').textContent='Showing '+names.join(', ');
+  }
+  // Keep a single row of equal-height cards. Only the card beyond the edge
+  // changes position in the DOM, so the remaining cards slide without a cut.
+  function advance(){
+    if(animation || !queued) return;
+    if(highlights.length<=count()){queued=0;return;}
+    const dir=Math.sign(queued);
+    queued-=dir;
+    const first=track.firstElementChild;
+    const spacing=track.children[1].getBoundingClientRect().left-first.getBoundingClientRect().left;
+    if(dir<0) track.prepend(track.lastElementChild);
+    function settle(){
+      if(dir>0) track.append(first);
+      animation=null;
+      update();
+      advance();
+    }
+    if(reduced.matches || !track.animate || !spacing){settle();return;}
+    const edge='translate3d(-'+spacing+'px,0,0)';
+    const frames=[{transform:'translate3d(0,0,0)'},{transform:edge}];
+    animation=track.animate(dir>0?frames:frames.reverse(),{
+      duration:queued?255:450,easing:'cubic-bezier(.22,.68,.26,1)',fill:'both'
+    });
+    animation.onfinish=()=>{
+      animation.cancel();
+      settle();
+    };
+  }
+  function move(dir){
+    if(next.hidden) return;
+    queued+=dir;
+    if(animation && queued) animation.updatePlaybackRate(1.6);
+    advance();
+  }
+  next.onclick=()=>move(1);
+  previous.onclick=()=>move(-1);
+  const section=track.closest('.picks');
+  document.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||next.hidden)return;
+    if(e.target!==document.body && !section.contains(e.target))return;
+    if(e.target===document.body && (section.getBoundingClientRect().top>innerHeight || section.getBoundingClientRect().bottom<0))return;
+    e.preventDefault();
+    if(e.repeat && queued) return;
+    const right=e.key==='ArrowRight';
+    if(track.contains(e.target)) (right?next:previous).focus({preventScroll:true});
+    move(right?1:-1);
+  });
+  let width=track.clientWidth;
+  const adjust=()=>{
+    animation?.finish();
+    update();
+  };
+  reduced.addEventListener('change',adjust);
+  new ResizeObserver(()=>{
+    if(track.clientWidth!==width){width=track.clientWidth;adjust();}
+  }).observe(track);
+  let start;
+  track.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+  track.addEventListener('touchend',e=>{
+    if (!start) return;
+    const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.6) move(dx<0?1:-1);
+  },{passive:true});
+  update();
+  const links=[...new Set(list.map(p=>p.primarySpecialty))].sort();
+  $('specialties').innerHTML=links.map(s=>{
+    const symbol=/brain/i.test(s)?'brain':/ortho/i.test(s)?'bone':/pain/i.test(s)?'pulse':/planning/i.test(s)?'chart':/chiro/i.test(s)?'spine':'bag';
+    return `<a href="directory.html?specialty=${encodeURIComponent(s)}">${icon(symbol)}<span>${esc(s)}</span>${icon('arrowUp')}</a>`;
+  }).join('');
+  $('updatesGrid').innerHTML=window.TMP_UPDATES.map(post=>`<article><span class="caption">${esc(post.category)}</span><h3>${esc(post.title)}</h3><p>${esc(post.body)}</p><a class="more" href="directory.html${post.providerSlug?'?provider='+encodeURIComponent(post.providerSlug):''}">${post.providerSlug?'View practice':'Search directory'} ${icon('arrow')}</a></article>`).join('');
 })();

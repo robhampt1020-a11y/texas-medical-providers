@@ -1,25 +1,12 @@
-# Netlify Environment Variables
+# Callback email settings
 
-Set these in Netlify:
+Configure these server-side Netlify variables for the intended deployment.
 
-```text
-RESEND_API_KEY
-FROM_EMAIL
-TMP_COPY_EMAIL
-SEND_REQUESTER_CONFIRMATION
-PROVIDER_ROUTING_JSON_BASE64
-```
+| Variable | Purpose |
+| --- | --- |
+| RESEND_API_KEY | Key for the transactional mail service. Keep it private. |
+| FROM_EMAIL | Sender on a verified sending domain. |
+| TMP_COPY_EMAIL | Sole recipient for callback requests. Use a monitored TMP address. The existing variable name is retained for compatibility. |
+| TMP_SITE_ORIGIN | Exact HTTPS website origin, without a trailing slash. Defaults to https://texasmedicalproviders.com. Use the matching origin for a staging site. |
 
-Recommended notes:
-
-```text
-FROM_EMAIL should use a verified sending domain in Resend.
-TMP_COPY_EMAIL should be the TMP inbox that receives request copies.
-SEND_REQUESTER_CONFIRMATION can be true or false.
-```
-
-This repo also sets `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml` so Netlify does not fail when public TMP email addresses appear in the website footer or docs.
-
-Use the separate private environment-values file generated with this package for `PROVIDER_ROUTING_JSON_BASE64`.
-
-Do not add that private file to GitHub.
+Staff should verify the TMP recipient before enabling real submissions. Retired routing maps, requester confirmations, accounts, database and payment settings are unused by this build. Keep secrets out of the repository and test with synthetic details only.

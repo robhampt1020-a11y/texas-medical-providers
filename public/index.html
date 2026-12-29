@@ -1,62 +1,106 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Texas Medical Providers | Attorney Provider Directory</title>
-  <meta name="description" content="Find Texas medical providers for personal injury cases and submit provider requests through Texas Medical Providers." />
-  <link rel="canonical" href="https://texasmedicalproviders.com/" />
-  <meta name="theme-color" content="#e60000" />
-  <meta property="og:title" content="Texas Medical Providers" />
-  <meta property="og:description" content="Attorney-focused provider directory and request routing support for personal injury law firms." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://texasmedicalproviders.com/" />
-  <meta property="og:image" content="https://texasmedicalproviders.com/assets/brand/og-image.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="favicon.ico" sizes="any" />
-  <link rel="icon" type="image/png" href="assets/brand/favicon-32.png" sizes="32x32" />
-  <link rel="icon" type="image/png" href="assets/brand/favicon-192.png" sizes="192x192" />
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
-  <link rel="preload" as="image" href="assets/brand/logo-mark.png" />
-  <link rel="stylesheet" href="styles.css?v=carousel5" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Find care for your client | Texas Medical Providers</title>
+  <meta name="description" content="Find Texas practices by location, specialty and service. Request a callback from Texas Medical Providers.">
+  <meta name="theme-color" content="#102946">
+  <link rel="canonical" href="https://texasmedicalproviders.com/">
+  <meta property="og:image" content="https://texasmedicalproviders.com/assets/brand/og-image.png">
+  <meta property="og:title" content="Find care for your client | Texas Medical Providers">
+  <link rel="icon" type="image/png" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=directory2">
 </head>
-<body class="hub-page"><a class="skip-link" href="#updates">Skip to provider updates</a>  <header class="site-header" data-elevated="false">
+<body class="index-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap head-row">
     <a class="brand" href="index.html" aria-label="Texas Medical Providers home">
-      <img class="brand-mark" src="assets/brand/logo-mark.png" alt="" width="48" height="48" />
-      <span class="brand-text">
-        <strong>Texas Medical Providers</strong>
-        <span>Attorney-focused provider directory</span>
-      </span>
+      <img class="brand-mark" src="assets/brand/favicon-192.png" alt="" width="49" height="49">
+      <span>Texas Medical<br>Providers</span>
     </a>
-
-    <nav class="site-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="directory.html">Directory</a><a href="index.html#updates">Updates</a><a href="#contact">Contact</a></nav>
-
-    <a class="button primary small" href="directory.html">Search directory</a>
-  </header>
-
-
-<main id="top"><section class="hub-hero hub-hero-intro section-shell"><div><p class="eyebrow">Texas Medical Providers / Provider Updates</p><h1>Your connection to <span class="headline-accent">what’s next in care.</span></h1><p class="hero-lead">Provider news, service highlights, and a clear path to the medical resources your legal team needs.</p><a class="button primary" href="directory.html">Search directory <span aria-hidden="true">&nbsp;↗</span></a></div></section>
-
-<section class="section-shell provider-carousel-section" aria-label="Featured providers">
-  <div class="carousel-heading"><p class="eyebrow">Meet our providers</p><div class="carousel-controls"><button type="button" id="bannerPrevious" aria-label="Previous provider">←</button><button type="button" id="bannerPause" aria-pressed="false">Pause</button><button type="button" id="bannerNext" aria-label="Next provider">→</button></div></div>
-  <div id="providerCarousel" class="provider-carousel" aria-roledescription="carousel" aria-label="Provider banners">
-    <a id="bannerLink" class="banner-artwork" href="directory.html?provider=texas-spine-and-orthopedics"><img id="bannerImage" src="assets/providers/texas-spine-and-orthopedics.png" alt="Texas Spine and Orthopedics branded banner" width="2172" height="724" /></a>
-    <div class="banner-caption"><div><span class="banner-kicker">Featured provider</span><h2 id="bannerName">Texas Spine and Orthopedics</h2></div><p id="bannerSpecialty" class="banner-specialty">Orthopedics</p><a id="bannerProfile" class="text-link" href="directory.html?provider=texas-spine-and-orthopedics">View profile →</a></div>
-  </div><div id="bannerDots" class="banner-dots" aria-label="Choose a provider banner"></div>
-</section>
-<section id="updates" class="section-shell updates-section"><div class="updates-heading"><div><p class="eyebrow">From the network</p><h2>Provider updates &amp; highlights</h2><p>News and a closer look at the providers in our directory.</p></div><span class="update-note">Your weekly provider updates</span></div><div id="updatesGrid" class="updates-grid"></div></section>
-<section class="section-shell hub-directory-cta"><div><p class="eyebrow">Find your next provider</p><h2>A directory built around your case needs.</h2><p>Search by city, specialty, or service. Explore provider profiles before you request.</p></div><a class="button primary" href="directory.html">Search directory →</a></section></main>  <footer class="site-footer" id="contact">
-    <div class="footer-brand">
-      <img src="assets/brand/logo-mark.png" alt="" width="46" height="46" />
-      <div>
-        <strong>Texas Medical Providers</strong>
-        <p>Independent provider directory and routing support for personal injury law firms.</p>
+    <nav class="site-nav" id="nav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="directory.html" >Directory</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#updates">Updates</a>
+      <a href="#contact">Contact</a>
+      <button class="mobile-only" type="button" data-practice>List your practice</button>
+    </nav>
+    <div class="head-tools">
+      <a class="saved-nav" href="directory.html?saved=1" aria-label="Saved providers" title="Saved providers"><i data-icon="bookmark"></i><span id="savedCount" hidden></span></a>
+      <button type="button" class="button primary list-practice" data-practice>List your practice <i data-icon="arrowUp"></i></button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i data-icon="menu"></i></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="caption"><i data-icon="texas"></i> Texas provider directory</p>
+        <h1>Find the <br class="phone-break">right care<br><em>for your client.</em></h1>
+        <p>Search medical providers by city, specialty and service. Request a callback from our team.</p>
+      </div>
+      <form id="directorySearch" class="lookup" action="directory.html" role="search">
+  <label class="query"><i data-icon="search"></i><span>Provider or service<input type="search" name="q" id="searchInput" placeholder="Name, specialty or service" autocomplete="off"></span></label>
+  <label><i data-icon="pin"></i><span>Location<select name="city" id="cityFilter"><option value="">All cities</option></select></span></label>
+  <label><i data-icon="scope"></i><span>Specialty<select name="specialty" id="specialtyFilter"><option value="">All specialties</option></select></span></label>
+  <button class="button primary" type="submit">Search <i data-icon="arrow"></i></button>
+</form>
+      <div class="quick"><strong>Popular</strong><a href="directory.html?specialty=Orthopedics">Orthopedics</a><a href="directory.html?q=pain+management">Pain management</a><a href="directory.html?specialty=Chiropractic+Care">Chiropractic care</a></div>
+    </div>
+  </section>
+  <section class="wrap section picks" aria-labelledby="spotlight" aria-roledescription="carousel">
+    <div class="section-heading">
+      <h2 id="spotlight">Featured providers</h2>
+      <div class="controls">
+        <a class="more" href="directory.html">View all providers <i data-icon="arrow"></i></a>
+        <button id="previous" aria-controls="featured" aria-label="Previous providers"><i data-icon="back"></i></button>
+        <button id="next" aria-controls="featured" aria-label="Next providers"><i data-icon="arrow"></i></button>
       </div>
     </div>
-    <div class="footer-contact">
-      <a href="mailto:Info@TexasMedicalProviders.com">Info@TexasMedicalProviders.com</a>
-      <a href="tel:+18554893627">855-489-3627</a>
-    </div>
-  </footer>
+    <div class="featured-window"><div id="featured"></div></div>
+    <p class="sr" role="status" aria-live="polite" id="rotationInfo"></p>
+  </section>
+  <section class="browse"><div class="wrap section">
+    <div class="section-heading"><h2>Browse by specialty</h2></div>
+    <div id="specialties" class="specialties"></div>
+  </div></section>
+  <section id="how" class="section wrap how">
+    <div><p class="caption">For personal injury law firms</p><h2>How it works</h2><a href="directory.html?help=1" class="more">Get help finding a provider <i data-icon="arrow"></i></a></div>
+    <ol><li><strong>Search near your client</strong><p>Start with a city or a service, then narrow your results by specialty.</p></li>
+    <li><strong>Compare practices</strong><p>Review locations and services. Use the bookmark to save practices on this device.</p></li>
+    <li><strong>Request a callback</strong><p>Share your firm’s contact details. Our team will call to help you connect with a practice.</p></li></ol>
+  </section>
+  <section class="wrap join-row"><div><span class="caption">For medical practices</span><h2>Join the directory</h2><p>Help Texas law firms find your practice. Our team will confirm your services and locations and publish your listing.</p></div><div><button type="button" class="button white" data-practice>List your practice <i data-icon="arrowUp"></i></button><a href="tel:+18554893627">Call 855-489-3627</a></div></section>
+  <section class="section wrap" id="updates">
+    <div class="section-heading"><h2>From the network</h2></div>
+    <div class="cards notes" id="updatesGrid"></div>
+  </section>
+</main>
+<footer id="contact" class="foot">
+  <div class="wrap foot-top">
+    <div><a class="brand" href="index.html"><img src="assets/brand/favicon-192.png" width="43" height="43" alt=""> Texas Medical Providers</a><p>An independent provider directory for personal injury law firms.</p></div>
+    <div><strong>For law firms</strong><a href="directory.html">Find a provider</a><a href="directory.html?saved=1">Saved practices</a><a href="directory.html?help=1">Request search assistance</a></div>
+    <div><strong>For providers</strong><button type="button" data-practice>List your practice</button><a href="mailto:info@texasmedicalproviders.com?subject=Update%20my%20listing">Update a listing</a></div>
+    <div><strong>Contact TMP</strong><a href="mailto:info@texasmedicalproviders.com">Info@TexasMedicalProviders.com</a><a href="tel:+18554893627">855-489-3627</a></div>
+  </div>
+  <div class="wrap foot-bottom">Texas Medical Providers helps route requests. Confirm services, availability and appointment details directly with each practice.</div>
+</footer>
 
-<script src="data/providers.public.js"></script><script src="data/provider-profiles.js?v=banners1"></script><script src="data/updates.js"></script><script src="hub.js?v=carousel5"></script></body></html>
+<dialog id="practiceInfo" class="request-modal" aria-labelledby="practiceHeading">
+  <div class="modal-top"><div><span class="caption">For medical practices</span><h2 id="practiceHeading">List your practice</h2></div>
+    <button type="button" class="icon-button" aria-label="Close practice information">×</button></div>
+  <p>Contact our team to add or update a listing. Have your practice name, specialties, locations and office phone number ready. We’ll confirm the details with you before publication.</p>
+  <a class="button primary" href="mailto:info@texasmedicalproviders.com?subject=Practice%20listing%20inquiry">Email TMP</a>
+  <a class="button secondary" href="tel:+18554893627">Call 855-489-3627</a>
+</dialog>
+<script src="data/providers.public.js?v=directory2"></script>
+<script src="site.js?v=directory2"></script>
+<script src="data/provider-profiles.js?v=directory2"></script>
+<script src="data/updates.js?v=directory2"></script><script src="hub.js?v=directory2"></script>
+</body>
+</html>

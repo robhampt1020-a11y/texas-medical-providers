@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
-const allowed = new Set(['name', 'slug', 'primarySpecialty', 'services', 'cities', 'publicPhone', 'phoneHref', 'website', 'description', 'image', 'imageAlt', 'otherSpecialties']);
+const phoneFields = ['publicPhone', 'phoneHref', 'phoneLabel'];
+const allowed = new Set(['name', 'slug', 'primarySpecialty', 'services', 'cities', 'upcomingCities', ...phoneFields, 'additionalPhones', 'website', 'description', 'image', 'imageAlt', 'otherSpecialties', 'featured']);
 
 function validateProviders(providers, projectRoot = root) {
   if (!Array.isArray(providers) || !providers.length) throw new Error('Add at least one provider to source/providers.json.');
@@ -9,9 +10,11 @@ function validateProviders(providers, projectRoot = root) {
   const names = new Set();
   for (const provider of providers) {
     if (!provider || typeof provider !== 'object' || Array.isArray(provider)) throw new Error('Each provider must be an object.');
+    if (/@|%40/i.test(JSON.stringify(provider))) throw new Error('Remove email addresses from public provider data.');
+    if (provider.featured!==undefined && typeof provider.featured!=='boolean') throw new Error('featured must be true or false.');
     const label = provider.name || provider.slug || 'Unnamed provider';
     const fail = message => { throw new Error(`${label}: ${message}`); };
-    for (const key of Object.keys(provider)) if (!allowed.has(key)) fail(`Unknown field "${key}". Keep private request routing in Netlify.`);
+    for (const key of Object.keys(provider)) if (!allowed.has(key)) fail(`Unknown field "${key}". Use public listing fields only.`);
     for (const key of ['name', 'slug', 'primarySpecialty', 'description']) {
       if (typeof provider[key] !== 'string' || !provider[key].trim() || provider[key] !== provider[key].trim()) fail(`Fill in ${key}, without leading or trailing spaces.`);
     }
@@ -19,19 +22,27 @@ function validateProviders(providers, projectRoot = root) {
     if (slugs.has(provider.slug)) fail('Duplicate slug. Each provider needs a unique slug.');
     if (names.has(provider.name.toLowerCase())) fail('Duplicate provider name.');
     slugs.add(provider.slug); names.add(provider.name.toLowerCase());
-    for (const key of ['cities', 'services', 'otherSpecialties']) {
-      if (key === 'otherSpecialties' && provider[key] === undefined) continue;
-      if (!Array.isArray(provider[key]) || (key !== 'otherSpecialties' && !provider[key].length)) fail(`${key} must be a list of nonempty text values.`);
+    for (const key of ['cities', 'services', 'otherSpecialties', 'upcomingCities']) {
+      const optional = key === 'otherSpecialties' || key === 'upcomingCities';
+      if (optional && provider[key] === undefined) continue;
+      if (!Array.isArray(provider[key]) || (!optional && !provider[key].length)) fail(`${key} must be a list of nonempty text values.`);
       const seen = new Set();
       for (const value of provider[key]) {
         if (typeof value !== 'string' || !value.trim() || value !== value.trim()) fail(`Invalid ${key} entry.`);
         if (seen.has(value.toLowerCase())) fail(`Duplicate ${key} entry: ${value}.`);
+        if (key === 'upcomingCities' && provider.cities.some(city => city.toLowerCase() === value.toLowerCase())) fail('An upcoming city cannot also be an active location.');
         seen.add(value.toLowerCase());
       }
     }
-    for (const key of ['publicPhone', 'phoneHref', 'website', 'image', 'imageAlt']) if (provider[key] !== undefined && typeof provider[key] !== 'string') fail(`${key} must be text.`);
-    if (Boolean(provider.publicPhone) !== Boolean(provider.phoneHref)) fail('Fill in both publicPhone and phoneHref, or leave both blank.');
-    if (provider.phoneHref && !/^\+[1-9]\d{7,14}$/.test(provider.phoneHref)) fail('phoneHref must be an international phone number, such as +12105550100.');
+    for (const key of ['website', 'image', 'imageAlt']) if (provider[key] !== undefined && typeof provider[key] !== 'string') fail(`${key} must be text.`);
+    if (provider.additionalPhones !== undefined && !Array.isArray(provider.additionalPhones)) fail('additionalPhones must be a list.');
+    for (const contact of [provider, ...(provider.additionalPhones || [])]) {
+      if (!contact || typeof contact !== 'object' || (contact !== provider && Object.keys(contact).some(k => !phoneFields.includes(k)))) fail('Use only public phone fields for additional contacts.');
+      for (const key of phoneFields) if (contact[key] !== undefined && typeof contact[key] !== 'string') fail(`${key} must be text.`);
+      if (Boolean(contact.publicPhone?.trim()) !== Boolean(contact.phoneHref)) fail('Fill in both publicPhone and phoneHref, or leave both blank.');
+      if (contact.phoneHref && !/^\+[1-9]\d{7,14}$/.test(contact.phoneHref)) fail('phoneHref must be an international phone number, such as +12105550100.');
+      if ((contact.phoneLabel !== undefined || provider.additionalPhones?.length) && (!contact.phoneLabel?.trim() || !contact.phoneHref)) fail('Give each contact a phoneLabel and a complete phone number.');
+    }
     if (provider.website) {
       let url;
       try { url = new URL(provider.website); } catch { fail('Website must be a complete https:// URL.'); }
@@ -42,8 +53,6 @@ function validateProviders(providers, projectRoot = root) {
       if (!fs.existsSync(path.join(projectRoot, 'public', provider.image))) fail(`Banner file is missing: ${provider.image}.`);
       if (!provider.imageAlt?.trim()) fail('Add imageAlt to describe the provider banner.');
     }
-    const emails = JSON.stringify(provider).match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
-    if (emails.some(email => !email.toLowerCase().endsWith('@texasmedicalproviders.com'))) fail('Do not put provider/private email addresses in public provider data.');
   }
   return providers;
 }

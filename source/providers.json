@@ -229,5 +229,45 @@
     ],
     "image": "assets/providers/ps-clinics.png",
     "imageAlt": "PS Clinics - Dr. Pradeep S. Mohan branded banner"
+  },
+  {
+    "name": "Quest TBI Care",
+    "slug": "quest-tbi-care",
+    "primarySpecialty": "Traumatic Brain Injury (TBI)",
+    "services": [
+      "TBI",
+      "Concussion evaluations",
+      "EEG",
+      "Objective cognitive assessments",
+      "TBI blood biomarker testing",
+      "Transcranial magnetic stimulation (TMS)",
+      "Photobiomodulation (red light therapy)",
+      "Psychiatry",
+      "Psychotherapy",
+      "Hyperbaric oxygen therapy",
+      "Vestibular rehabilitation"
+    ],
+    "cities": [
+      "Nationwide"
+    ],
+    "upcomingCities": [
+      "Austin",
+      "Las Vegas"
+    ],
+    "publicPhone": "210-468-8864",
+    "phoneHref": "+12104688864",
+    "phoneLabel": "Centralized scheduling & referrals",
+    "additionalPhones": [
+      {
+        "phoneLabel": "Veronica Johnson",
+        "publicPhone": "361-332-8877",
+        "phoneHref": "+13613328877"
+      }
+    ],
+    "website": "https://questtbi.com/",
+    "description": "Quest TBI Care coordinates evaluations and treatment for personal injury patients with traumatic brain injuries and concussions. One scheduling team connects patients with providers across its nationwide network.",
+    "image": "assets/providers/quest-tbi-care.png",
+    "imageAlt": "Quest TBI Care Network",
+    "featured": true
   }
 ]

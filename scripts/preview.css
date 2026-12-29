@@ -1,0 +1,6 @@
+#demoBar {background:#182639;color:#dfebf7;min-height:36px;display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap;padding:8px 4%;font-size:12px;line-height:1.4;text-align:center}
+#demoBar b {display:flex;align-items:center;gap:8px;color:white}
+#demoBar b:before {content:"";width:7px;height:7px;border-radius:50%;background:#72d9be}
+#fillSample {justify-self:start;font-weight:650;font-size:14px;color:#164a71;background:#eaf3fa;padding:8px 12px;border-radius:8px}
+#requestForm[data-complete] #fillSample{display:none}
+@media(max-width:520px){#demoBar{font-size:11px;gap:6px}}

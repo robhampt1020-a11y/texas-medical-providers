@@ -1,16 +1,7 @@
-# Deployment Notes
+# Manual directory release
 
-## Clean deploy order
-
-1. Delete old files from the GitHub repo or create a new repo.
-2. Upload this package's contents to the repo root.
-3. Confirm `netlify/functions/providerRouting.private.js` does not exist.
-4. Let Netlify deploy from GitHub.
-5. Add environment variables in Netlify.
-6. Test the temporary Netlify URL.
-7. Connect `TexasMedicalProviders.com`.
-8. Redirect `tmproviders.com` after the primary domain works.
-
-## Do not upload private routing emails
-
-The provider routing map belongs in Netlify environment variables, not in GitHub.
+1. Review [the listing guide](PROVIDER-MANAGEMENT.md) and [server settings](ENVIRONMENT_VARIABLES.md). Use the current Netlify build, public and function paths. No database, provider accounts, scheduled jobs or billing integration are needed.
+2. Run **npm run check**, **npm test** and **npm run preview**. The preview is for local review only. Publish only the public directory with its callback function.
+3. On a controlled staging site, check the homepage arrows, keyboard navigation, phone swipe, bookmarks and filters. Verify that listing inquiries show TMP's contact information.
+4. Point mail at a controlled TMP inbox and use test details to submit both a practice-specific callback and a general callback. Verify only TMP receives one message per submission. Confirm the office selected on the site matches the email. Do not log request bodies.
+5. Confirm the production recipient and origin before switching traffic. No previous accounts or request databases are modified by this build.

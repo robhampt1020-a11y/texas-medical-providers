@@ -1,32 +1,56 @@
-const {test} = require('node:test');
-const assert = require('node:assert/strict');
-const vm = require('vm');
-const fs = require('fs');
-const path = require('path');
-const source = fs.readFileSync(path.join(__dirname,'../netlify/functions/request-provider.js'),'utf8');
-function setup(additions = {}, base = {}) {
-  const sent = [];
-  const context = {exports:{}, Buffer, process:{env:{
-    PROVIDER_ROUTING_JSON_BASE64:Buffer.from(JSON.stringify(base)).toString('base64'),
-    PROVIDER_ROUTING_ADDITIONS_JSON:typeof additions === 'string' ? additions : JSON.stringify(additions),
-    RESEND_API_KEY:'test-only',FROM_EMAIL:'test@texasmedicalproviders.com',TMP_COPY_EMAIL:'info@texasmedicalproviders.com'
-  }},fetch:async(url,options)=>{sent.push(JSON.parse(options.body));return {ok:true,json:async()=>({id:'test-only'})};}};
-  vm.createContext(context); vm.runInContext(source,context);
-  return {sent, handler:context.exports.handler};
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {createHandler}=require('../netlify/functions/request-provider');
+const {slug,name}=require('../source/providers.json')[0];
+const origin='https://texasmedicalproviders.com';
+const callback={firmName:'Test Firm',contactName:'Test Contact',phone:'512-555-0100',email:'test@texasmedicalproviders.com',providerSlug:slug,acknowledgement:true};
+const event=(body=callback)=>({httpMethod:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
+function setup({fail=false,inbox='tmp@texasmedicalproviders.com'}={}){
+  const sent=[];
+  const env={TMP_COPY_EMAIL:inbox,FROM_EMAIL:'from@texasmedicalproviders.com',RESEND_API_KEY:'test',SEND_REQUESTER_CONFIRMATION:'true',
+    PROVIDER_ROUTING_JSON:JSON.stringify({[slug]:{email:'old@texasmedicalproviders.com'}})};
+  const handler=createHandler(env,async(url,options)=>{
+    assert.equal(url,'https://api.resend.com/emails');
+    sent.push(JSON.parse(options.body));
+    return {ok:!fail};
+  });
+  return {handler,sent,env};
 }
-const event = slug => ({httpMethod:'POST',body:JSON.stringify({providerSlug:slug,providerName:'Test Provider',firmName:'Test Firm',contactName:'Test Contact',email:'test@texasmedicalproviders.com',phone:'2105550100',cityOrZip:'Live Oak',caseType:'Other',acknowledgement:true})});
-test('new provider routes through additions without changing existing destination',async()=>{
-  const {handler,sent}=setup({'ps-clinics':{name:'PS Clinics',email:'ps-test@texasmedicalproviders.com'},existing:{email:'wrong-test@texasmedicalproviders.com'}},{existing:{name:'Existing',email:'existing-test@texasmedicalproviders.com'}});
-  assert.equal((await handler(event('ps-clinics'))).statusCode,200);
-  assert.equal(sent[0].to[0],'ps-test@texasmedicalproviders.com');
-  assert.equal((await handler(event('existing'))).statusCode,200);
-  assert.equal(sent[1].to[0],'existing-test@texasmedicalproviders.com');
+test('a selected practice produces a single callback to TMP using only the permitted fields',async()=>{
+  const {sent,handler,env}=setup();
+  const result=await handler(event({...callback,providerName:'Untrusted',destination:'elsewhere@texasmedicalproviders.com',caseType:'Confidential',notes:'Excluded details',cityOrZip:'Hidden city'}));
+  assert.equal(result.statusCode,200);
+  assert.deepEqual(JSON.parse(result.body),{ok:true});
+  assert.equal(sent.length,1);
+  const message=sent[0];
+  assert.deepEqual(Object.keys(message).sort(),['from','subject','text','to']);
+  assert.deepEqual(message.to,[env.TMP_COPY_EMAIL]);
+  assert.equal(message.subject,'TMP callback request');
+  for(const value of [callback.firmName,callback.contactName,callback.phone,callback.email,name]) assert.ok(message.text.includes(value));
+  assert.doesNotMatch(message.text,/Untrusted|Excluded details|Confidential|Hidden city|elsewhere@/);
 });
-test('unconfigured providers still fail without sending mail',async()=>{
+test('a general callback can omit email and still reaches only TMP',async()=>{
+  const {handler,sent,env}=setup();
+  assert.equal((await handler(event({...callback,providerSlug:'',email:''}))).statusCode,200);
+  assert.deepEqual(sent[0].to,[env.TMP_COPY_EMAIL]);
+  assert.match(sent[0].text,/finding a provider/);
+  assert.doesNotMatch(sent[0].text,/Work email/);
+});
+test('invalid submissions, unknown providers, and missing consent never send mail',async()=>{
   const {handler,sent}=setup();
-  assert.equal((await handler(event('unknown'))).statusCode,400); assert.equal(sent.length,0);
+  for(const change of [{providerSlug:'missing'},{providerSlug:'constructor'},{phone:'oops'},{email:'bad'},{firmName:''},{contactName:' '},{acknowledgement:'no'}])
+    assert.equal((await handler(event({...callback,...change}))).statusCode,400);
+  assert.equal((await handler(event({...callback,companyWebsite:'spam'}))).statusCode,200);
+  assert.equal((await handler({...event(),headers:{origin:'https://different.invalid','content-type':'application/json'}})).statusCode,403);
+  assert.equal(sent.length,0);
 });
-test('invalid additions fail safely without sending mail',async()=>{
-  const {handler,sent}=setup('[]');
-  assert.equal((await handler(event('ps-clinics'))).statusCode,500); assert.equal(sent.length,0);
+test('send failures remain private and never trigger an alternate recipient',async()=>{
+  const missing=setup({inbox:''});
+  assert.equal((await missing.handler(event())).statusCode,503);
+  assert.equal(missing.sent.length,0);
+  const failed=setup({fail:true});
+  const res=await failed.handler(event());
+  assert.equal(res.statusCode,502);
+  assert.equal(failed.sent.length,1);
+  assert.doesNotMatch(res.body,/@|Contact|TMP_COPY_EMAIL|RESEND/);
 });
