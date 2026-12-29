@@ -53,7 +53,10 @@
     "website": "https://www.btcnorthaustin.com/",
     "description": "North Austin provider specializing in MPNS, MeRT, TBI, PTSD, and psychiatric care.",
     "image": "assets/providers/brain-treatment-center.png",
-    "imageAlt": "Brain Treatment Center branded banner"
+    "imageAlt": "Brain Treatment Center branded banner",
+    "otherSpecialties": [
+      "Traumatic Brain Injury (TBI)"
+    ]
   },
   {
     "name": "Connected Health Cedar Park",
@@ -114,6 +117,7 @@
     "slug": "redefined-mind",
     "primarySpecialty": "Non-Invasive Pain Management",
     "services": [
+      "TBI",
       "MPNS",
       "MeRT",
       "Psychiatric care",
@@ -128,7 +132,10 @@
     "website": "https://www.redefinedmindtx.com/",
     "description": "Pain management provider with Cypress and Houston locations, specializing in MPNS, MeRT, and psychiatric care.",
     "image": "assets/providers/redefined-mind.png",
-    "imageAlt": "Redefined Mind branded banner"
+    "imageAlt": "Redefined Mind branded banner",
+    "otherSpecialties": [
+      "Traumatic Brain Injury (TBI)"
+    ]
   },
   {
     "name": "South Texas Pain & Neuro Care",

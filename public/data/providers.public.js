@@ -105,6 +105,7 @@ window.TMP_PROVIDERS = [
     "slug": "redefined-mind",
     "primarySpecialty": "Non-Invasive Pain Management",
     "services": [
+      "TBI",
       "MPNS",
       "MeRT",
       "Psychiatric care",

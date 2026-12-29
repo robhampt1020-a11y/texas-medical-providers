@@ -55,11 +55,13 @@ window.TMP = (() => {
   }
   function card(p,query='') {
     const cities=esc(p.cities.slice(0,2).join(', '))+(p.cities.length>2?' +'+(p.cities.length-2)+' more':'');
+    const tbiTag=p.services.includes('TBI') && !p.primarySpecialty.includes('(TBI)')
+      ? '<span class="service-tag" title="Traumatic Brain Injury">TBI</span>' : '';
     const params=new URLSearchParams(query);
     params.set('provider',p.slug);
     return `<article class="practice">
       ${art(p)}
-      <div class="practice-info"><div class="card-top"><span class="specialty">${esc(p.primarySpecialty)}</span>${saveButton(p)}</div>
+      <div class="practice-info"><div class="card-top"><span class="specialty">${esc(p.primarySpecialty)}${tbiTag}</span>${saveButton(p)}</div>
         <h3><a href="directory.html?${esc(params.toString())}">${esc(p.name)}</a></h3>
         <p>${icon('pin')}${cities}</p>
         <span class="more">View profile ${icon('arrow')}</span>

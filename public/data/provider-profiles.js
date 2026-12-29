@@ -6,7 +6,10 @@ window.TMP_PROFILES = {
   },
   "brain-treatment-center": {
     "image": "assets/providers/brain-treatment-center.png",
-    "imageAlt": "Brain Treatment Center branded banner"
+    "imageAlt": "Brain Treatment Center branded banner",
+    "otherSpecialties": [
+      "Traumatic Brain Injury (TBI)"
+    ]
   },
   "connected-health-cedar-park": {
     "image": "assets/providers/connected-health-cedar-park.png",
@@ -22,7 +25,10 @@ window.TMP_PROFILES = {
   },
   "redefined-mind": {
     "image": "assets/providers/redefined-mind.png",
-    "imageAlt": "Redefined Mind branded banner"
+    "imageAlt": "Redefined Mind branded banner",
+    "otherSpecialties": [
+      "Traumatic Brain Injury (TBI)"
+    ]
   },
   "south-texas-pain-neuro-care": {
     "image": "assets/providers/south-texas-pain-neuro-care.png",
