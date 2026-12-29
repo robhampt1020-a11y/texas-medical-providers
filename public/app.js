@@ -134,8 +134,10 @@
     options(list,query);
     $('searchInput').value=query.get('q')||$('searchInput').value;
     if(['name','coverage','specialty'].includes(query.get('order'))) $('order').value=query.get('order');
-    form.oninput=render;
-    form.onchange=render;
+    // A search field also fires change on blur. Rebuilding the cards at
+    // that point removes the link between pointer-down and the first click.
+    $('searchInput').oninput=render;
+    for(const filter of form.querySelectorAll('select')) filter.onchange=render;
     $('order').onchange=render;
     $('clearFilters').onclick=()=>{form.reset();$('order').value='name';onlySaved=false;render();};
     $('savedOnly').onclick=()=>{onlySaved=!onlySaved;render();};
